@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShortParse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0e0b0d;
+            color: #f0f0f0;
+            line-height: 1.6;
+        }
+        /* ========== Navbar ========== */
+        .navbar{position:fixed;top:0;left:0;right:0;z-index:100;background:#0e0b0d;border-bottom:1px solid rgba(255,255,255,0.06);}
+        .navbar .container{display:flex;align-items:center;justify-content:space-between;height:60px;max-width:1100px;margin:0 auto;padding:0 24px;}
+        .navbar-brand{font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#fff;text-decoration:none;}
+        .navbar-links{display:flex;align-items:center;gap:2px;}
+        .navbar-links a{padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;color:rgba(255,255,255,0.5);text-decoration:none;transition:all .2s;letter-spacing:0.5px;}
+        .navbar-links a:hover{color:#fff;background:rgba(255,255,255,0.04);}
+        .navbar-cta{padding:8px 20px!important;border-radius:100px!important;background:rgba(255,255,255,0.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,0.1)!important;}
+        .navbar-cta:hover{background:rgba(255,255,255,0.12)!important;}
+        .menu-toggle{display:none;background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:8px;letter-spacing:2px;}
+        @media(max-width:640px){
+          .navbar-links{display:none;flex-direction:column;position:absolute;top:60px;left:0;right:0;padding:12px;gap:2px;background:#0e0b0d;border-bottom:1px solid rgba(255,255,255,0.06);}
+          .navbar-links.open{display:flex;}
+          .menu-toggle{display:block;}
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 80px 20px 40px; }
+        h1 { font-size: 2em; margin-bottom: 8px; color: #f0f0f0; font-weight: 700; letter-spacing: -0.02em; }
+        .subtitle { color: rgba(255,255,255,0.45); margin-bottom: 30px; }
+        .card {
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        h2 { color: #f0f0f0; font-size: 1.2em; margin-bottom: 12px; font-weight: 600; }
+        code {
+            background: rgba(255,255,255,0.06);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: rgba(255,255,255,0.7);
+        }
+        .footer { text-align: center; color: rgba(255,255,255,0.25); margin-top: 40px; font-size: 0.85em; }
+        a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        a:hover { color: #f0f0f0; }
+
+        /* ===== 解析工具样式 ===== */
+        .tool-row { display: flex; gap: 12px; margin-bottom: 12px; align-items: stretch; }
+        .tool-row label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85em; color: rgba(255,255,255,0.45); flex: 1; }
+        .tool-row label span { font-size: 0.85em; }
+        .tool-input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            color: #f0f0f0;
+            font-size: 0.95em;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .tool-input:focus { border-color: rgba(255,255,255,0.25); }
+        .tool-input::placeholder { color: rgba(255,255,255,0.25); }
+        .btn {
+            padding: 12px 24px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 100px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            white-space: nowrap;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #f0f0f0;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: rgba(255,255,255,0.15); }
+        .btn-parse { flex: 1; }
+        .parse-btn-row { display: flex; gap: 10px; margin-top: 4px; }
+        .btn-feed { flex-shrink: 0; }
+        /* ===== 刷视频（竖向滑动播放器） ===== */
+        .feed-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: #000;
+            display: none;
+        }
+        .feed-overlay.open { display: block; }
+        .feed-scroll {
+            height: 100%;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none;
+        }
+        .feed-scroll::-webkit-scrollbar { display: none; }
+        .feed-item {
+            position: relative;
+            height: 100%;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .feed-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+            cursor: pointer;
+        }
+        .feed-meta {
+            position: absolute;
+            left: 24px;
+            right: 96px;
+            bottom: 34px;
+            color: #fff;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+            pointer-events: none;
+        }
+        .feed-title {
+            font-size: 0.95em;
+            line-height: 1.5;
+            max-height: 4.5em;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+        .feed-author { font-size: 0.82em; color: rgba(255,255,255,0.65); }
+        .feed-side {
+            position: absolute;
+            right: 18px;
+            bottom: 42px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .feed-side a, .feed-side button {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.16);
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .feed-side a:hover, .feed-side button:hover { background: rgba(255,255,255,0.22); }
+        .feed-topbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            z-index: 5;
+            background: linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0));
+            color: rgba(255,255,255,0.85);
+            font-size: 0.85em;
+        }
+        .feed-close {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.16);
+            color: #fff;
+            border-radius: 100px;
+            padding: 7px 16px;
+            font-size: 0.85em;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .feed-close:hover { background: rgba(255,255,255,0.22); }
+        .feed-hint {
+            position: absolute;
+            left: 50%;
+            bottom: 108px;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.55);
+            font-size: 0.78em;
+            animation: feedBounce 1.6s infinite;
+            pointer-events: none;
+        }
+        @keyframes feedBounce {
+            0%, 100% { transform: translate(-50%, 0); opacity: 0.5; }
+            50% { transform: translate(-50%, -8px); opacity: 0.9; }
+        }
+        .feed-setup {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            justify-content: center;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0 22px;
+            color: #f0f0f0;
+        }
+        .feed-setup h3 { font-size: 1.25em; font-weight: 700; }
+        .feed-setup p { color: rgba(255,255,255,0.45); font-size: 0.85em; line-height: 1.7; }
+        .feed-ta {
+            width: 100%;
+            min-height: 132px;
+            resize: vertical;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #f0f0f0;
+            font-size: 0.9em;
+            line-height: 1.7;
+            outline: none;
+            font-family: inherit;
+        }
+        .feed-ta:focus { border-color: rgba(255,255,255,0.28); }
+        .feed-setup-row { display: flex; align-items: center; gap: 12px; }
+        .feed-status { color: rgba(255,255,255,0.5); font-size: 0.82em; }
+        .feed-empty {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9em;
+            text-align: center;
+            padding: 0 30px;
+            line-height: 1.8;
+        }
+        .result-box {
+            margin-top: 16px;
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+        }
+        .result-box.show { display: block; }
+        .result-box .result-title { color: #f0f0f0; font-size: 1em; margin-bottom: 8px; word-break: break-all; font-weight: 600; }
+        .result-box .result-meta { color: rgba(255,255,255,0.45); font-size: 0.85em; margin-bottom: 6px; }
+        .result-box .result-meta strong { color: rgba(255,255,255,0.6); }
+        .result-box .result-url {
+            color: rgba(255,255,255,0.7);
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.85em;
+            padding: 8px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 6px;
+            margin: 8px 0;
+        }
+        .result-box .result-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .result-box .result-actions a {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 0.85em;
+            font-weight: 500;
+            color: #f0f0f0;
+            text-decoration: none;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.08);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: background 0.2s;
+        }
+        .result-box .result-actions a:hover { background: rgba(255,255,255,0.15); }
+        .result-box .result-error { color: rgba(255,255,255,0.6); padding: 8px; }
+        .result-box .result-loading { color: rgba(255,255,255,0.5); text-align: center; padding: 20px; }
+        .result-box .result-loading .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.06); border-top-color: rgba(255,255,255,0.6); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; vertical-align: middle; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        /* ===== 丰富解析结果样式 ===== */
+        .result-cover { width:100%; max-height:300px; object-fit:cover; border-radius:8px; margin-bottom:12px; }
+        .result-avatar { width:36px; height:36px; border-radius:50%; vertical-align:middle; margin-right:8px; object-fit:cover; }
+        .result-author { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:0.9em; color:rgba(255,255,255,0.45); }
+        .result-author .aname { color:#f0f0f0; font-weight:600; }
+        .result-desc {
+            color: rgba(255,255,255,0.5);
+            font-size:0.9em;
+            margin-bottom:12px;
+            padding:8px 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius:6px;
+            line-height:1.5;
+        }
+        .result-stats { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+        .result-stats .stat-item {
+            display:inline-flex;
+            align-items:center;
+            gap:4px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.04);
+            padding:4px 12px;
+            border-radius:6px;
+            font-size:0.85em;
+            color:rgba(255,255,255,0.45);
+        }
+        .result-stats .stat-item .num { color:#f0f0f0; font-weight:600; }
+        .result-music {
+            display:flex;
+            align-items:center;
+            gap:10px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.04);
+            padding:10px 14px;
+            border-radius:8px;
+            margin-bottom:12px;
+        }
+        .result-music-cover { width:42px; height:42px; border-radius:6px; object-fit:cover; }
+        .result-music-info { flex:1; font-size:0.85em; }
+        .result-music-info .mtitle { color:#f0f0f0; }
+        .result-music-info .mauthor { color:rgba(255,255,255,0.45); font-size:0.85em; }
+        .result-music-info .mlabel { color:rgba(255,255,255,0.5); font-size:0.75em; margin-bottom:2px; }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 100px;
+            color: #f0f0f0;
+            font-size: 0.9em;
+            z-index: 999;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            animation: fadeInOut 2s ease forwards;
+        }
+        @keyframes fadeInOut { 0% { opacity: 0; transform: translateY(-10px); } 15% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+
+        /* ===== 剩余次数 ===== */
+        .remaining-count { color: rgba(255,255,255,0.6); }
+
+        /* ===== Music placeholder ===== */
+        .music-placeholder {
+            width:42px; height:42px; border-radius:6px;
+            background: rgba(255,255,255,0.06);
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.2em;
+        }
+
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a href="/" class="navbar-brand">ShortParse</a>
+    </div>
+</nav>
+    <div class="container">
+        <h1>ShortParse</h1>
+        <p class="subtitle">多平台短视频链接解析，返回无水印直链</p>
+
+        <!-- ===== 在线解析工具 ===== -->
+        <div class="card" id="tool-card">
+            <h2>🔧 在线解析</h2>
+            <div class="tool-row">
+                <label>
+                    <span>视频链接</span>
+                    <input class="tool-input" type="text" id="videoUrl" placeholder="粘贴分享文本或链接，自动识别网址...">
+                </label>
+            </div>
+            <div class="parse-btn-row">
+                <button class="btn btn-parse" id="parseBtn" onclick="doParse()">🚀 解析</button>
+                <button class="btn btn-feed" id="feedBtn" onclick="openFeed()">🎬 刷视频</button>
+            </div>
+            <div class="result-box" id="resultBox">
+                <div id="resultContent"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>ShortParse · 短视频解析</p>
+        </div>
+    </div>
+
+    <!-- ===== 刷视频：竖向滑动播放器 ===== -->
+    <div class="feed-overlay" id="feedOverlay">
+        <div class="feed-topbar">
+            <span class="feed-progress" id="feedProgress"></span>
+            <button class="feed-close" onclick="closeFeed()">关闭 ESC</button>
+        </div>
+        <div class="feed-setup" id="feedSetup">
+            <h3>🎬 刷视频</h3>
+            <p>把作品链接粘进来，一行一条，也可以整段粘贴分享文案。按顺序解析后进入全屏，<b>上滑 / 下滑（或 ↑ ↓）</b>切换下一条。</p>
+            <textarea class="feed-ta" id="feedInput" placeholder="https://v.douyin.com/xxxx/
+https://www.bilibili.com/video/BV1xxxx
+..."></textarea>
+            <div class="feed-setup-row">
+                <button class="btn" onclick="startFeed()">开始刷</button>
+                <span class="feed-status" id="feedStatus"></span>
+            </div>
+        </div>
+        <div class="feed-scroll" id="feedScroll"></div>
+        <div class="feed-hint" id="feedHint" style="display:none;">上滑切换下一条</div>
+        <div class="feed-empty" id="feedEmpty"></div>
+    </div>
+
+    <script>
+    // ===== URL 自动提取 =====
+    function extractUrl(text) {
+        // 匹配 http/https 开头的网址（包括抖音短链等）
+        var match = text.match(/https?:\/\/[^\s\u4e00-\u9fff]+/);
+        return match ? match[0].replace(/[，,。.？?！!、\u2026]+$/, '') : text;
+    }
+
+    // 输入框失焦或输入时自动提取
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlInput = document.getElementById('videoUrl');
+        urlInput.addEventListener('blur', function() {
+            var extracted = extractUrl(this.value);
+            if (extracted !== this.value) this.value = extracted;
+        });
+        urlInput.addEventListener('paste', function() {
+            // 粘贴后延迟执行，等值写入输入框
+            setTimeout(function() {
+                var extracted = extractUrl(urlInput.value);
+                if (extracted !== urlInput.value) urlInput.value = extracted;
+            }, 50);
+        });
+
+    });
+
+    // ===== 执行解析 =====
+    async function doParse() {
+        const url = document.getElementById('videoUrl').value.trim();
+        let code = localStorage.getItem('identity_code') || '';
+
+        if (!url) {
+            showToast('请输入视频链接', 'error');
+            return;
+        }
+
+        // 自动提取链接（防止用户忘记等失焦）
+        var extracted = extractUrl(url);
+        if (extracted !== url) {
+            document.getElementById('videoUrl').value = extracted;
+            url = extracted;
+        }
+
+        // 显示加载状态
+        const resultBox = document.getElementById('resultBox');
+        const resultContent = document.getElementById('resultContent');
+        resultBox.className = 'result-box show';
+        resultContent.innerHTML = '<div class="result-loading"><span class="spinner"></span>正在解析...</div>';
+
+        try {
+            const resp = await fetch('/api/parse.php?url=' + encodeURIComponent(url)
+                + (code ? '&code=' + encodeURIComponent(code) : ''));
+            const data = await resp.json();
+            renderResult(data);
+        } catch (e) {
+            resultContent.innerHTML = '<div class="result-error">❌ 网络请求失败：' + e.message + '</div>';
+        }
+    }
+
+    // ===== 格式化数字 =====
+    // ===== 刷视频：竖向滑动播放器 =====
+    var feed = { urls: [], built: 0, total: 0, muted: true };
+
+    function openFeed() {
+        var ov = document.getElementById('feedOverlay');
+        ov.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+        var input = document.getElementById('feedInput');
+        var cur = (document.getElementById('videoUrl').value || '').trim();
+        if (cur && !input.value) input.value = cur;
+        input.focus();
+    }
+
+    function closeFeed() {
+        var ov = document.getElementById('feedOverlay');
+        ov.classList.remove('open');
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+        var vids = document.querySelectorAll('#feedScroll video');
+        for (var i = 0; i < vids.length; i++) { try { vids[i].pause(); } catch (e) {} }
+    }
+
+    function feedUrls(raw) {
+        var found = raw.match(/https?:\/\/[^\s\u4e00-\u9fff"'<>]+/g) || [];
+        var out = [];
+        for (var i = 0; i < found.length; i++) {
+            var u = found[i].replace(/[，,。.？?！!、…]+$/, '');
+            if (out.indexOf(u) === -1) out.push(u);
+        }
+        return out;
+    }
+
+    function feedStatus(msg) {
+        var el = document.getElementById('feedStatus');
+        if (el) el.textContent = msg || '';
+    }
+
+    async function startFeed() {
+        var urls = feedUrls(document.getElementById('feedInput').value || '');
+        if (!urls.length) { feedStatus('没识别到链接，请粘贴 http(s) 开头的地址'); return; }
+
+        var scroll = document.getElementById('feedScroll');
+        scroll.innerHTML = '';
+        document.getElementById('feedSetup').style.display = 'none';
+        document.getElementById('feedEmpty').style.display = 'none';
+        document.getElementById('feedHint').style.display = 'block';
+        feed = { urls: urls, built: 0, total: urls.length, muted: true };
+        document.getElementById('feedProgress').textContent = '0 / ' + urls.length;
+
+        var code = localStorage.getItem('identity_code') || '';
+        var fails = [];
+
+        for (var i = 0; i < urls.length; i++) {
+            document.getElementById('feedProgress').textContent = '解析中 ' + (i + 1) + ' / ' + urls.length;
+            var item = null;
+            try {
+                var resp = await fetch('/api/parse.php?url=' + encodeURIComponent(urls[i])
+                    + (code ? '&code=' + encodeURIComponent(code) : ''));
+                var data = await resp.json();
+                if (data && data.code === 200 && data.data) item = data.data;
+                else fails.push((data && data.msg ? data.msg : '解析失败'));
+            } catch (e) {
+                fails.push(e.message);
+            }
+            if (!item) continue;
+
+            appendFeedItem(item);
+            if (feed.built === 1) {
+                document.getElementById('feedHint').style.display = 'block';
+                setTimeout(function () { syncActiveFeed(); }, 80);
+            }
+        }
+
+        document.getElementById('feedProgress').textContent = '1 / ' + feed.built;
+        if (!feed.built) {
+            var empty = document.getElementById('feedEmpty');
+            empty.style.display = 'flex';
+            empty.innerHTML = '这些链接都没能解析出可播放地址<br><span style="color:rgba(255,255,255,0.35);font-size:0.85em;">'
+                + escapeHtml(fails.slice(0, 2).join(' / ')) + '</span>';
+        }
+    }
+
+    function appendFeedItem(item) {
+        var scroll = document.getElementById('feedScroll');
+        var idx = feed.built;
+        feed.built++;
+
+        var src = item.url || '';
+        if (!src) { feed.built--; return; }
+
+        var sec = document.createElement('section');
+        sec.className = 'feed-item';
+        sec.dataset.src = src;
+        sec.dataset.idx = String(idx);
+
+        var v = document.createElement('video');
+        v.muted = feed.muted;
+        v.loop = true;
+        v.playsInline = true;
+        v.preload = 'metadata';
+        if (item.cover) v.poster = item.cover;
+        v.addEventListener('click', function () {
+            feed.muted = !feed.muted;
+            var all = document.querySelectorAll('#feedScroll video');
+            for (var i = 0; i < all.length; i++) all[i].muted = feed.muted;
+            showToast(feed.muted ? '已静音' : '已开启声音');
+        });
+        sec.appendChild(v);
+
+        var meta = document.createElement('div');
+        meta.className = 'feed-meta';
+        var author = (item.author && item.author.name) ? item.author.name : '';
+        meta.innerHTML = '<div class="feed-title">' + escapeHtml(item.title || '（无标题）') + '</div>'
+            + '<div class="feed-author">' + escapeHtml(author ? '@' + author : '') + '</div>';
+        sec.appendChild(meta);
+
+        var side = document.createElement('div');
+        side.className = 'feed-side';
+        side.innerHTML = '<a href="' + escapeHtml(src) + '" target="_blank" rel="noopener noreferrer" title="新窗口打开">↗</a>'
+            + '<button type="button" title="静音 / 取消静音">🔇</button>';
+        side.querySelector('button').addEventListener('click', function () {
+            feed.muted = !feed.muted;
+            var all = document.querySelectorAll('#feedScroll video');
+            for (var i = 0; i < all.length; i++) all[i].muted = feed.muted;
+            showToast(feed.muted ? '已静音' : '已开启声音');
+        });
+        sec.appendChild(side);
+
+        scroll.appendChild(sec);
+        if (feed.built === 1) {
+            setTimeout(function () { syncActiveFeed(); }, 60);
+        }
+    }
+
+    // 根据滚动位置决定哪一条在播（比 IntersectionObserver 更可控）
+    function syncActiveFeed() {
+        var sc = document.getElementById('feedScroll');
+        var items = sc.querySelectorAll('.feed-item');
+        if (!items.length) return;
+        var h = sc.clientHeight || 1;
+        var idx = Math.round(sc.scrollTop / h);
+        if (idx < 0) idx = 0;
+        if (idx > items.length - 1) idx = items.length - 1;
+
+        for (var i = 0; i < items.length; i++) {
+            var v = items[i].querySelector('video');
+            if (!v) continue;
+            if (i === idx) {
+                if (!v.getAttribute('src')) {
+                    v.setAttribute('src', items[i].dataset.src);
+                    try { v.load(); } catch (err) {}
+                }
+                v.muted = feed.muted;
+                var p = v.play();
+                if (p && p.catch) p.catch(function () {});
+            } else if (!v.paused) {
+                try { v.pause(); } catch (err) {}
+            }
+        }
+        document.getElementById('feedProgress').textContent = (idx + 1) + ' / ' + items.length;
+    }
+
+    (function () {
+        var sc = document.getElementById('feedScroll');
+        if (!sc || sc._bound) return;
+        sc._bound = true;
+        var ticking = false;
+        sc.addEventListener('scroll', function () {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () {
+                ticking = false;
+                syncActiveFeed();
+            });
+        }, { passive: true });
+    })();
+
+    function activateFeedItem(idx) {
+        var scroll = document.getElementById('feedScroll');
+        var el = scroll.children[idx];
+        if (!el) return;
+        scroll.scrollTop = el.offsetTop;
+        syncActiveFeed();
+    }
+
+    document.addEventListener('keydown', function (e) {
+        var ov = document.getElementById('feedOverlay');
+        if (!ov.classList.contains('open')) return;
+        var scroll = document.getElementById('feedScroll');
+        if (e.key === 'Escape') { closeFeed(); return; }
+        if (document.getElementById('feedSetup').style.display !== 'none') return;
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            scroll.scrollBy({ top: scroll.clientHeight, behavior: 'smooth' });
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+            e.preventDefault();
+            scroll.scrollBy({ top: -scroll.clientHeight, behavior: 'smooth' });
+        }
+    });
+
+    function fmtNum(n) {        if (n >= 10000) return (n/10000).toFixed(1) + 'w';
+        if (n >= 1000) return (n/1000).toFixed(1) + 'k';
+        return n;
+    }
+
+    // ===== 格式化时长 =====
+    function fmtDuration(sec) {
+        if (!sec) return '';
+        sec = Number(sec);
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    // ===== 渲染解析结果 =====
+    function renderResult(data) {
+        const resultContent = document.getElementById('resultContent');
+
+        if (data.code !== 200) {
+            var userMsg = data.msg || '解析失败';
+            resultContent.innerHTML = '<div class="result-error">❌ ' + userMsg + '</div>';
+            return;
+        }
+
+        const d = data.data;
+        let title = d.title || '无标题';
+        let desc = d.desc && d.desc !== d.title ? d.desc : '';
+        let author = d.author || {};
+        let stats = d.stats || {};
+        let type = d.type || 'video';
+        let html = '';
+
+        // ---- 封面图 ----
+        if (d.cover) {
+            html += '<img class="result-cover" src="' + d.cover + '" alt="封面" onerror="this.style.display=\'none\'" loading="lazy">';
+        }
+
+        // ---- 标题 ----
+        html += '<div class="result-title">📹 ' + escapeHtml(title) + '</div>';
+
+        // ---- 类型标签 ----
+        var typeLabel = type;
+        if (type === 'video') typeLabel = '🎬 视频';
+        else if (type === 'image') typeLabel = '🖼️ 图集';
+        else if (type === 'live') typeLabel = '🎞️ 实况/动图';
+        html += '<div class="result-meta"><strong>类型：</strong>' + typeLabel + '</div>';
+
+        // ---- 描述/文案 ----
+        if (desc) {
+            html += '<div class="result-desc">📝 ' + escapeHtml(desc.substring(0, 200)) + (desc.length > 200 ? '...' : '') + '</div>';
+        }
+
+        // ---- 作者信息 ----
+        var authorName = author.name || author.nickname || '';
+        var authorAvatar = author.avatar || '';
+        var authorId = author.id || '';
+        if (authorName || authorAvatar) {
+            html += '<div class="result-author">';
+            if (authorAvatar) {
+                html += '<img class="result-avatar" src="' + authorAvatar + '" alt="" onerror="this.style.display=\'none\'" loading="lazy">';
+            }
+            html += '<span class="aname">' + escapeHtml(authorName) + '</span>';
+            if (authorId) {
+                html += '<span style="color:rgba(255,255,255,0.35);font-size:0.85em;">ID: ' + escapeHtml(authorId) + '</span>';
+            }
+            html += '</div>';
+        }
+        // ---- 统计数据 ----
+        // 兼容 bugpk API: extra.statistics
+        var extraStats = (d.extra && d.extra.statistics) || {};
+        var statItems = [];
+        var liked = (stats.liked_count !== undefined && stats.liked_count !== null) ? stats.liked_count : extraStats.digg_count;
+        if (liked !== undefined && liked !== null) statItems.push(['❤️', '点赞', liked]);
+        var commented = (stats.comment_count !== undefined && stats.comment_count !== null) ? stats.comment_count : extraStats.comment_count;
+        if (commented !== undefined && commented !== null) statItems.push(['💬', '评论', commented]);
+        var shared = (stats.share_count !== undefined && stats.share_count !== null) ? stats.share_count : extraStats.share_count;
+        if (shared !== undefined && shared !== null) statItems.push(['🔄', '分享', shared]);
+        var played = (stats.play_count !== undefined && stats.play_count !== null) ? stats.play_count : extraStats.play_count;
+        if (played !== undefined && played !== null && played > 0) statItems.push(['▶️', '播放', played]);
+        var collected = (stats.collected_count !== undefined && stats.collected_count !== null) ? stats.collected_count : extraStats.collect_count;
+        if (collected !== undefined && collected !== null && collected > 0) statItems.push(['⭐', '收藏', collected]);
+        // duration 值可能来自毫秒（bugpk API 返回 duration_ms）
+        // 如果 extra.duration_ms 存在，说明是毫秒单位
+        var dur = d.duration;
+        if (dur !== undefined && dur !== null && dur > 0) {
+            if (d.extra && d.extra.duration_ms !== undefined) {
+                dur = Math.floor(dur / 1000); // 毫秒转秒
+            }
+            if (dur > 0) {
+                statItems.push(['⏱️', '时长', fmtDuration(dur)]);
+            }
+        }
+
+        if (statItems.length > 0) {
+            html += '<div class="result-stats">';
+            statItems.forEach(function(item) {
+                html += '<span class="stat-item">' + item[0] + ' <span class="num">' + fmtNum(item[2]) + '</span></span>';
+            });
+            html += '</div>';
+        }
+
+        // ---- 音乐信息 ----
+        if (d.music && (d.music.title || d.music.url)) {
+            html += '<div class="result-music">';
+            if (d.music.cover) {
+                html += '<img class="result-music-cover" src="' + d.music.cover + '" alt="" onerror="this.style.display=\'none\'" loading="lazy">';
+            } else {
+                html += '<div class="music-placeholder">🎵</div>';
+            }
+            html += '<div class="result-music-info">';
+            html += '<div class="mlabel">配乐</div>';
+            if (d.music.title) html += '<div class="mtitle">' + escapeHtml(d.music.title) + '</div>';
+            if (d.music.author) html += '<div class="mauthor">' + escapeHtml(d.music.author) + '</div>';
+            html += '</div>';
+            html += '</div>';
+        }
+
+        // ---- 下载链接 ----
+        html += '<div class="result-actions">';
+        if (d.url) {
+            html += '<a href="' + d.url + '" target="_blank" rel="noopener">⬇️ 下载视频</a>';
+        }
+        if (d.cover) {
+            html += '<a href="' + d.cover + '" target="_blank" rel="noopener">🖼️ 下载封面</a>';
+        }
+        if (d.music && d.music.url) {
+            html += '<a href="' + d.music.url + '" target="_blank" rel="noopener">🎵 下载音乐</a>';
+        }
+        if (d.images && d.images.length > 0) {
+            d.images.forEach(function(img, idx) {
+                html += '<a href="' + img + '" target="_blank" rel="noopener">🖼️ 图片' + (idx + 1) + '</a>';
+            });
+        }
+        if (d.live_photo && d.live_photo.length > 0) {
+            d.live_photo.forEach(function(lp, idx) {
+                if (lp.video) {
+                    html += '<a href="' + lp.video + '" target="_blank" rel="noopener">🎞️ 动图' + (idx + 1) + '</a>';
+                }
+            });
+        }
+        html += '</div>';
+
+        // ---- 原始URL ----
+        if (d.url) {
+            html += '<div class="result-url">' + d.url + '</div>';
+        }
+
+        // ---- 剩余次数 ----
+        var remaining = null;
+        if (d.identity_info && d.identity_info.daily_remaining !== null) {
+            remaining = d.identity_info.daily_remaining;
+        } else if (d.key_info && d.key_info.daily_remaining !== null) {
+            remaining = d.key_info.daily_remaining;
+        } else if (d.identity_info && d.identity_info.remaining !== null) {
+            remaining = d.identity_info.remaining;
+        }
+        if (remaining !== null) {
+            html += '<div class="result-meta remaining-count" style="margin-top:8px;"><strong>今日剩余：</strong>' + remaining + ' 次</div>';
+        }
+
+        resultContent.innerHTML = html;
+    }
+
+    // ===== 工具函数 =====
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function showToast(msg, type) {
+        var toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(function() { toast.remove(); }, 2500);
+    }
+
+    // 回车触发解析
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.target.id === 'videoUrl') {
+            doParse();
+        }
+    });
+    </script>
+</body>
+</html>
