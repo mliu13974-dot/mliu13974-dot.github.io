@@ -1,11 +1,11 @@
 # ShortParse · 短视频解析
 
 > 粘贴一条分享链接，解析出**无水印视频直链、封面、背景音乐**，直接下载保存。
-> 有 **Windows 桌面版** 和 **安卓版** 两个客户端，桌面版已内置运行环境，**不用装 PHP、不用装浏览器插件**。
+> 有 **Windows 桌面版** 和 **安卓版** 两个客户端，桌面版已内置运行环境（含 PHP 与 yt-dlp），**不用装 PHP、不用装浏览器插件**。
 
 支持的平台：抖音 · 哔哩哔哩 · 快手 · 微博 · 小红书 · YouTube · 今日头条 · 皮皮虾 · 皮皮搞笑
 
-**[⬇️ 立即下载 Windows 版 / 安卓版](#十附录安装包下载与校验)**
+**[⬇️ 立即下载 Windows 版 / 安卓版](#十附录安装包下载与校验)**　·　[📋 v1.1.0 更新说明](更新说明-v1.1.0.md)
 
 ---
 
@@ -28,7 +28,7 @@
 
 | | Windows 桌面版 | 安卓版 |
 |---|---|---|
-| 安装包 | `ShortParse-Setup-1.0.0.exe`（约 87 MB） | `ShortParse-Android-1.0.0.apk`（约 106 KB） |
+| 安装包 | `ShortParse-Setup-1.1.0.exe`（106.5 MB） | `ShortParse-Android-1.0.0.apk`（约 106 KB） |
 | 需要电脑 | 需要 | **不需要**，手机自己解析 |
 | 运行环境 | 已内置 PHP 8.3，装完即用 | 不需要任何环境 |
 | 支持的平台 | 9 个（见第四节） | 5 个（抖音 / B站 / 快手 / 微博 / 小红书） |
@@ -43,7 +43,7 @@
 
 ### 2.1 安装
 
-1. 双击刚下载的 `ShortParse-Setup-1.0.0.exe`（下载地址见[文末](#十附录安装包下载与校验)）
+1. 双击刚下载的 `ShortParse-Setup-1.1.0.exe`（下载地址见[文末](#十附录安装包下载与校验)）
 2. 若弹出「Windows 已保护你的电脑」→ 点 **更多信息** → **仍要运行**（本程序没有购买代码签名证书，属于正常提示）
 3. 一路「下一步」。安装位置默认是：
 
@@ -235,12 +235,7 @@ YouTube 的 Cookie 是给本机的 `yt-dlp` 用的，放在固定文件里：`<�
 
 #### 方法 A：一键导出（推荐）
 
-1. 装一次 yt-dlp（只需一次）：
-
-   ```
-   winget install yt-dlp.yt-dlp
-   ```
-
+1. **不用装 yt-dlp**：1.1.0 起安装包里已内置（`<安装目录>\resources\app\runtime\yt-dlp.exe`），`export-cookies.bat` 会优先用它
 2. **把浏览器完全关掉**（所有窗口，包括后台进程），否则读不到 Cookie 数据库
 3. 在浏览器里登录 youtube.com
 4. 双击：
@@ -319,6 +314,22 @@ YouTube 的 Cookie 是给本机的 `yt-dlp` 用的，放在固定文件里：`<�
 **Q5：YouTube 报「确认你不是机器人」**
 按 5.4 导入 Cookie。
 
+**Q5-1：YouTube 提示「网络不可达 / SSL EOF / 502 Bad Gateway / ModuleNotFoundError」**
+YouTube 在国内必须走代理。**1.1.0 起软件已内置 yt-dlp，不再是「没装 yt-dlp」的问题**，剩下的基本都是代理。
+
+软件会自动探测本机代理并交给 yt-dlp，顺序是：系统代理 → `HTTPS_PROXY` 等环境变量 → 常见客户端端口（65532 / 7890 / 7897 / 10809 / 10808 / 1080 / 8080）。探测时会实际请求一次 YouTube，**只认真正能翻墙的那个**，所以只要你的代理软件开着，通常什么都不用配置。
+
+如果仍然失败：
+
+- 确认代理软件正在运行，且开了「系统代理」或 TUN 模式
+- 纯 SOCKS5 端口不做深度验证，只做端口探活，可能有误判；优先用 HTTP 代理端口
+- 别同时开多个代理工具，失效的那个可能被先探测到（程序会自动跳过，但会多花 1~2 秒）
+
+**Q5-2：YouTube 解析出来只有低画质**
+高清画质是音视频分离的两条流，需要 ffmpeg 合并成单个 mp4。软件按顺序查找：
+`<安装目录>\resources\app\runtime\ffmpeg.exe` → `%USERPROFILE%\bin\ffmpeg.exe` → PATH。
+找不到 ffmpeg 时会退回平台自带的合流直链（画质较低但能直接播/下载）。想要 1080p，把 `ffmpeg.exe` 放到上述任一位置即可。
+
 **Q6：抖音解析很慢**
 桌面版一般 2~5 秒；安卓版 10~20 秒是正常的（内置浏览器真实加载页面）。
 
@@ -338,7 +349,7 @@ YouTube 的 Cookie 是给本机的 `yt-dlp` 用的，放在固定文件里：`<�
 ```
 short-videos-清理版/
 ├─ release/                     ← 安装包本机留档（发布时传到 GitHub Releases）
-│  ├─ ShortParse-Setup-1.0.0.exe    Windows 安装包
+│  ├─ ShortParse-Setup-1.1.0.exe    Windows 安装包
 │  └─ ShortParse-Android-1.0.0.apk  安卓安装包
 ├─ index.html                   网页界面（桌面版就是把它装进窗口）
 ├─ api/                         解析器（各平台一个目录）
@@ -409,7 +420,7 @@ short-videos-清理版/
 
 | 文件 | 适用 | 大小 | 下载 |
 |---|---|---|---|
-| **ShortParse-Setup-1.0.0.exe** | Windows 10 / 11（64 位） | 86.7 MB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Setup-1.0.0.exe) |
+| **ShortParse-Setup-1.1.0.exe** | Windows 10 / 11（64 位） | 106.5 MB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Setup-1.1.0.exe) |
 | **ShortParse-Android-1.0.0.apk** | Android 6.0 及以上 | 106 KB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Android-1.0.0.apk) |
 
 > 上面两个是 GitHub Releases 的直链，永远指向最新版。也可以打开
@@ -420,13 +431,13 @@ short-videos-清理版/
 
 | 文件 | SHA-256 |
 |---|---|
-| `ShortParse-Setup-1.0.0.exe` | `769c1fd3020633fe42a0caef56793e9611c95aff6fb7690cf1bfad6044256fd5` |
+| `ShortParse-Setup-1.1.0.exe` | `4a7e00d1c923840fa534cc9982975e4d0ca475b93a301a9705b8bf0c8114f8b0` |
 | `ShortParse-Android-1.0.0.apk` | `497c14ec271319d5548a8924fabb5f61b42bfd6149d156853349a8376dfe5558` |
 
 Windows 命令行：
 
 ```bat
-certutil -hashfile "ShortParse-Setup-1.0.0.exe" SHA256
+certutil -hashfile "ShortParse-Setup-1.1.0.exe" SHA256
 ```
 
 输出应该和上表中的那一长串**完全一致**。
@@ -435,7 +446,7 @@ certutil -hashfile "ShortParse-Setup-1.0.0.exe" SHA256
 
 | | 版本 | 说明 |
 |---|---|---|
-| 桌面版 | 1.0.0 | 内置 PHP 8.3，免环境依赖 |
+| 桌面版 | 1.1.0 | 内置 PHP 8.3 + yt-dlp，免环境依赖 |
 | 安卓版 | 1.0.0 | 单文件，签名 `CN=ShortParse` |
 
 ### 维护者：怎么让上面的下载链接生效
@@ -443,11 +454,11 @@ certutil -hashfile "ShortParse-Setup-1.0.0.exe" SHA256
 链接用的是 `releases/latest/download/<文件名>` 形式，**只要 Release 里的资产文件名和上面完全一致**，链接就永久有效，以后更新版本也不用改 README。
 
 1. 打开仓库的 Releases 页 → **Draft a new release**
-2. Tag 填 `v1.0.0`，标题填 `ShortParse 1.0.0`
+2. Tag 填 `v1.1.0`，标题填 `ShortParse 1.1.0`
 3. 把 `release/` 里这两个文件拖进去上传（**不要改文件名**）：
 
    ```
-   ShortParse-Setup-1.0.0.exe
+   ShortParse-Setup-1.1.0.exe
    ShortParse-Android-1.0.0.apk
    ```
 
