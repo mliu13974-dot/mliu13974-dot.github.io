@@ -5,7 +5,7 @@
 
 支持的平台：抖音 · 哔哩哔哩 · 快手 · 微博 · 小红书 · YouTube · 今日头条 · 皮皮虾 · 皮皮搞笑
 
-**[⬇️ 立即下载 Windows 版 / 安卓版](#十附录安装包下载与校验)**　·　[📋 v1.1.0 更新说明](更新说明-v1.1.0.md)
+**[⬇️ 立即下载 Windows 版 / 安卓版](#十附录安装包下载与校验)**　·　[📋 v1.2.2 更新说明](更新说明-v1.2.2.md)
 
 ---
 
@@ -28,7 +28,7 @@
 
 | | Windows 桌面版 | 安卓版 |
 |---|---|---|
-| 安装包 | `ShortParse-Setup-1.1.0.exe`（106.5 MB） | `ShortParse-Android-1.0.0.apk`（约 106 KB） |
+| 安装包 | `ShortParse-Setup-1.2.2.exe`（106.6 MB） | `ShortParse-Android-1.0.0.apk`（约 106 KB） |
 | 需要电脑 | 需要 | **不需要**，手机自己解析 |
 | 运行环境 | 已内置 PHP 8.3，装完即用 | 不需要任何环境 |
 | 支持的平台 | 9 个（见第四节） | 5 个（抖音 / B站 / 快手 / 微博 / 小红书） |
@@ -43,7 +43,7 @@
 
 ### 2.1 安装
 
-1. 双击刚下载的 `ShortParse-Setup-1.1.0.exe`（下载地址见[文末](#十附录安装包下载与校验)）
+1. 双击刚下载的 `ShortParse-Setup-1.2.2.exe`（下载地址见[文末](#十附录安装包下载与校验)）
 2. 若弹出「Windows 已保护你的电脑」→ 点 **更多信息** → **仍要运行**（本程序没有购买代码签名证书，属于正常提示）
 3. 一路「下一步」。安装位置默认是：
 
@@ -75,7 +75,7 @@
 1. 在抖音/B站等 App 里点「分享 → 复制链接」，会得到类似这样的文字：
    `7.68 复制打开抖音，看看【xxx的作品】 https://v.douyin.com/xxxxxx/`
 2. 整段粘进输入框（**不用手动删文字**，程序会自动把网址挑出来）
-3. 点 **🚀 解析**
+3. 点 **🚀 解析**。下方「📊 解析进度」会实时显示百分比、当前阶段（识别链接 → 连接本地服务 → 解析视频信息 → 生成直链）和已用时间
 4. 结果卡片里会出现三个按钮：
 
    | 按钮 | 得到什么 |
@@ -84,8 +84,18 @@
    | 🖼️ 下载封面 | 封面图 |
    | 🎵 下载音乐 | 背景音乐 / 原声 |
 
-5. 点按钮后，**视频直链会在系统默认浏览器里打开**，在浏览器里右键「视频另存为」或 `Ctrl+S` 保存。
-   （桌面版目前不自带下载进度条，进度条只在安卓版有。若提示 403 无权限，多半是该平台限制了直链时效，重新解析一次即可。）
+5. 点按钮后，**软件内直接开始下载，带实时进度条**：
+
+   ```
+   ⬇️ 下载视频                             67%
+   ████████████████████░░░░░░░░
+   12.8 MB / 19.1 MB              3.2 MB/s
+   ```
+
+   - 文件默认保存到 `C://Users//<用户名>//Downloads//ShortParse//`，同名自动加序号，不会覆盖
+   - 下完可以点 **📂 打开文件夹**（直接在资源管理器里选中该文件）或 **💾 另存为** 存到别处
+   - 下载中随时可以点 **✕ 取消下载**
+   - 若提示 403 或下载失败，多半是该平台限制了直链时效，重新解析一次即可
 
 ### 2.4 「刷视频」连播
 
@@ -233,9 +243,29 @@ a1=19xxxxxxxxxx; web_session=040069xxxxxxxx; xsecappid=xhs-pc-web; ...
 
 YouTube 的 Cookie 是给本机的 `yt-dlp` 用的，放在固定文件里：`<安装目录>\resources\app\storage\yt\cookies.txt`
 
-#### 方法 A：一键导出（推荐）
+> ✅ **1.2.2 起可以直接在页面里导入**：打开 ShortParse，点「🔧 在线解析」标题右侧的 **🍪 添加 Cookies** 按钮，
+> 选择扩展导出的 `cookies.txt` 或把内容粘贴进去，点 **保存并检测**。
+> 检测到登录态并保存成功后**按钮会自动隐藏**；没有登录态的匿名文件会被拒绝保存（原文件不动），按钮保留。
+> 如果页面上一开始就没有这个按钮，说明 `storage\yt\cookies.txt` 已经是带登录态的有效文件，无需再导入。
 
-1. **不用装 yt-dlp**：1.1.0 起安装包里已内置（`<安装目录>\resources\app\runtime\yt-dlp.exe`），`export-cookies.bat` 会优先用它
+> ⚠️ **1.2.1 起带登录态自检**：cookies.txt 里没有 `SAPISID` / `LOGIN_INFO` 这类登录 Cookie 时，解析报错会直接写明「cookies.txt 里没有登录态」。原因是 **Chrome / Edge 127+ 启用了 App-Bound 加密**，`export-cookies.bat` 从浏览器导出的文件经常只剩匿名 Cookie（`PREF`、`VISITOR_INFO1_LIVE`、`__Secure-3PSIDTS`…），yt-dlp 会被 YouTube 当成没登录。遇到这种情况请走方法 A。
+
+#### 方法 A：扩展导出（最稳，推荐）
+
+1. 浏览器装扩展 **Get cookies.txt LOCALLY**（Chrome 应用商店 / Edge 加载项里搜名字）
+2. 打开 youtube.com，**确认右上角显示你的头像（真的登录了）**
+3. 点扩展图标 → **Export As → Netscape 格式**（不要选 JSON），下载得到 `cookies.txt`
+4. 在 ShortParse 页面点 **🍪 添加 Cookies** → 选择刚下载的 `cookies.txt` → 点 **保存并检测**。
+   看到绿色提示「已检测到 YouTube 登录态…已保存」、按钮自动隐藏，就完成了。
+
+   > 也可以手动放到 `<安装目录>\resources\app\storage\yt\cookies.txt`，
+   > 或双击 `<安装目录>\resources\app\import-cookies.bat`（自动取「下载」文件夹里最新的 `cookies*.txt`），
+   > 或把那个 txt **直接拖到 `import-cookies.bat` 图标上**。脚本会检查登录 Cookie，显示 `[OK] YouTube login cookies found` 才算成功。
+   > 手动放完文件后刷新一下页面（或重开软件），按钮会根据检测结果自动隐藏。
+
+#### 方法 B：一键从浏览器导出（Chrome/Edge 127+ 可能只剩匿名 Cookie）
+
+1. **不用装 yt-dlp**：安装包里已内置（`<安装目录>\resources\app\runtime\yt-dlp.exe`），`export-cookies.bat` 会优先用它
 2. **把浏览器完全关掉**（所有窗口，包括后台进程），否则读不到 Cookie 数据库
 3. 在浏览器里登录 youtube.com
 4. 双击：
@@ -251,22 +281,17 @@ YouTube 的 Cookie 是给本机的 `yt-dlp` 用的，放在固定文件里：`<�
    export-cookies.bat firefox
    ```
 
-5. 看到 `[OK] cookies.txt created` 就成了，回软件里重新解析。
+5. 显示 `[OK] Contains YouTube login cookies` 才算成功；若显示 `[WARN] NO YouTube login cookies`，说明被 App-Bound 加密挡住了或浏览器没登录 —— **改用方法 A**。
 
-#### 方法 B：手动放文件
+#### 怎么自己确认文件带不带登录态
 
-1. 浏览器装扩展 **Get cookies.txt LOCALLY**
-2. 登录 YouTube → 点扩展 → **Export As → Netscape 格式**（不要选 JSON）
-3. 把下载到的 `cookies.txt` 直接改名放到：
+用记事本打开 `cookies.txt`，`Ctrl+F` 搜 `SAPISID` 或 `LOGIN_INFO`：
 
-   ```
-   <安装目录>\resources\app\storage\yt\cookies.txt
-   ```
-
-   或者双击 `import-cookies.bat`——它会自动去「下载」文件夹里找最新的 `cookies*.txt` 并搬过去；
-   也可以把那个 txt **直接拖到 `import-cookies.bat` 图标上**。
+- 搜得到 → 带登录态，正常
+- 搜不到（只有 `PREF`、`VISITOR_INFO1_LIVE`、`DEVICE_INFO`、`YouTube 未登录`）→ 匿名 Cookie，YouTube 必弹「Sign in to confirm you're not a bot」
 
 > `storage\yt\` 目录不存在的话，第一次解析时程序会自动创建；想自己先建也可以。
+> `cookies.txt` 等同于登录凭据：别发给别人、别传网盘；退出登录或改密码后要重新导出。
 
 ### 5.5 安卓版 · 小红书 Cookie
 
@@ -311,8 +336,15 @@ YouTube 的 Cookie 是给本机的 `yt-dlp` 用的，放在固定文件里：`<�
 **Q4：小红书一直失败**
 99% 是 Cookie 没填或已过期，按第五节重新取一次。
 
-**Q5：YouTube 报「确认你不是机器人」**
-按 5.4 导入 Cookie。
+**Q5：YouTube 报「确认你不是机器人（Sign in to confirm you're not a bot）」**
+先看报错末尾的诊断：
+
+- 写着「**cookies.txt 里没有登录态**」→ 文件是匿名 Cookie（Chrome/Edge 127+ App-Bound 加密导致命令行导不出来，或导出时没登录）。按 5.4 **方法 A** 用扩展重新导出，确认报错消失。
+- 没写这句、或写「已有登录 Cookie 但可能已过期/被风控」→ 用扩展重新导出一次；仍然不行多半是代理出口 IP 被 YouTube 风控，换一个节点再试。
+
+**Q5-0：小红书 / YouTube 的 Cookie 明明放进去了，还是报错**
+1.2.1 起打开 `cookies.txt` 搜 `SAPISID` / `LOGIN_INFO`：搜不到就是「放了但没放对」（未登录的匿名 Cookie），重新导出即可。
+1.2.2 起更简单：点页面上的 **🍪 添加 Cookies**，重新选择扩展导出的文件，保存时会直接告诉你这是不是带登录态的文件。
 
 **Q5-1：YouTube 提示「网络不可达 / SSL EOF / 502 Bad Gateway / ModuleNotFoundError」**
 YouTube 在国内必须走代理。**1.1.0 起软件已内置 yt-dlp，不再是「没装 yt-dlp」的问题**，剩下的基本都是代理。
@@ -349,7 +381,7 @@ YouTube 在国内必须走代理。**1.1.0 起软件已内置 yt-dlp，不再是
 ```
 short-videos-清理版/
 ├─ release/                     ← 安装包本机留档（发布时传到 GitHub Releases）
-│  ├─ ShortParse-Setup-1.1.0.exe    Windows 安装包
+│  ├─ ShortParse-Setup-1.2.2.exe    Windows 安装包
 │  └─ ShortParse-Android-1.0.0.apk  安卓安装包
 ├─ index.html                   网页界面（桌面版就是把它装进窗口）
 ├─ api/                         解析器（各平台一个目录）
@@ -420,7 +452,7 @@ short-videos-清理版/
 
 | 文件 | 适用 | 大小 | 下载 |
 |---|---|---|---|
-| **ShortParse-Setup-1.1.0.exe** | Windows 10 / 11（64 位） | 106.5 MB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Setup-1.1.0.exe) |
+| **ShortParse-Setup-1.2.2.exe** | Windows 10 / 11（64 位） | 106.6 MB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Setup-1.2.2.exe) |
 | **ShortParse-Android-1.0.0.apk** | Android 6.0 及以上 | 106 KB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Android-1.0.0.apk) |
 
 > 上面两个是 GitHub Releases 的直链，永远指向最新版。也可以打开
@@ -431,13 +463,13 @@ short-videos-清理版/
 
 | 文件 | SHA-256 |
 |---|---|
-| `ShortParse-Setup-1.1.0.exe` | `4a7e00d1c923840fa534cc9982975e4d0ca475b93a301a9705b8bf0c8114f8b0` |
+| `ShortParse-Setup-1.2.2.exe` | `75c3cc1651b84a13477b2f669f3aab769101ff6fa1de84114eda71f917736f61` |
 | `ShortParse-Android-1.0.0.apk` | `497c14ec271319d5548a8924fabb5f61b42bfd6149d156853349a8376dfe5558` |
 
 Windows 命令行：
 
 ```bat
-certutil -hashfile "ShortParse-Setup-1.1.0.exe" SHA256
+certutil -hashfile "ShortParse-Setup-1.2.2.exe" SHA256
 ```
 
 输出应该和上表中的那一长串**完全一致**。
@@ -446,7 +478,7 @@ certutil -hashfile "ShortParse-Setup-1.1.0.exe" SHA256
 
 | | 版本 | 说明 |
 |---|---|---|
-| 桌面版 | 1.1.0 | 内置 PHP 8.3 + yt-dlp，免环境依赖 |
+| 桌面版 | 1.2.2 | 内置 PHP 8.3 + yt-dlp；解析/下载进度条；页面内「添加 Cookies」按钮 + 登录态检测自动隐藏 |
 | 安卓版 | 1.0.0 | 单文件，签名 `CN=ShortParse` |
 
 ### 维护者：怎么让上面的下载链接生效
@@ -454,11 +486,11 @@ certutil -hashfile "ShortParse-Setup-1.1.0.exe" SHA256
 链接用的是 `releases/latest/download/<文件名>` 形式，**只要 Release 里的资产文件名和上面完全一致**，链接就永久有效，以后更新版本也不用改 README。
 
 1. 打开仓库的 Releases 页 → **Draft a new release**
-2. Tag 填 `v1.1.0`，标题填 `ShortParse 1.1.0`
+2. Tag 填 `v1.2.2`，标题填 `ShortParse 1.2.2`
 3. 把 `release/` 里这两个文件拖进去上传（**不要改文件名**）：
 
    ```
-   ShortParse-Setup-1.1.0.exe
+   ShortParse-Setup-1.2.2.exe
    ShortParse-Android-1.0.0.apk
    ```
 
