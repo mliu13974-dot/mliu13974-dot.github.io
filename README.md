@@ -480,22 +480,3 @@ certutil -hashfile "ShortParse-Setup-1.2.2.exe" SHA256
 |---|---|---|
 | 桌面版 | 1.2.2 | 内置 PHP 8.3 + yt-dlp；解析/下载进度条；页面内「添加 Cookies」按钮 + 登录态检测自动隐藏 |
 | 安卓版 | 1.0.0 | 单文件，签名 `CN=ShortParse` |
-
-### 维护者：怎么让上面的下载链接生效
-
-链接用的是 `releases/latest/download/<文件名>` 形式，**只要 Release 里的资产文件名和上面完全一致**，链接就永久有效，以后更新版本也不用改 README。
-
-1. 打开仓库的 Releases 页 → **Draft a new release**
-2. Tag 填 `v1.2.2`，标题填 `ShortParse 1.2.2`
-3. 把 `release/` 里这两个文件拖进去上传（**不要改文件名**）：
-
-   ```
-   ShortParse-Setup-1.2.2.exe
-   ShortParse-Android-1.0.0.apk
-   ```
-
-4. 点 **Publish release**
-
-> ⚠️ 常见的坑：把安装包当普通文件提交进仓库（`.exe` 超过 GitHub 网页上传的 25 MB 限制，失败），或者上传时改成了 `ShortParse-Setup.exe` 之类的名字 —— 链接就会 404。**走 Releases，并且文件名一字不差**，就不会出问题。
->
-> 如果 Release 建在了别的仓库，把上面两个链接里的 `mliu13974-dot/mliu13974-dot.github.io` 换成那个仓库即可。
