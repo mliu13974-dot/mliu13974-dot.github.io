@@ -3,9 +3,9 @@
 > 粘贴一条分享链接，解析出**无水印视频直链、封面、背景音乐**，直接下载保存。
 > 有 **Windows 桌面版** 和 **安卓版** 两个客户端，桌面版已内置运行环境（含 PHP 与 yt-dlp），**不用装 PHP、不用装浏览器插件**。
 
-支持的平台：抖音 · 哔哩哔哩 · 快手 · 微博 · 小红书 · YouTube · 今日头条 · 最右 · 即梦AI · 豆包AI · 皮皮虾 · 皮皮搞笑
+支持的平台：抖音 · 哔哩哔哩 · 快手 · 微博 · 小红书 · YouTube · TikTok · X · Instagram · 今日头条 · 最右 · 即梦AI · 豆包AI · 皮皮虾 · 皮皮搞笑
 
-**[⬇️ 立即下载 Windows 版 / 安卓版](#十附录安装包下载与校验)**　·　[📋 v1.3.0 更新说明](更新说明-v1.3.0.md)
+**[⬇️ 立即下载 Windows 版 / 安卓版](#十附录安装包下载与校验)**　·　[📋 v1.4.0 更新说明](更新说明-v1.4.0.md)
 
 ---
 
@@ -28,10 +28,10 @@
 
 | | Windows 桌面版 | 安卓版 |
 |---|---|---|
-| 安装包 | `ShortParse-Setup-1.3.0.exe`（106.6 MB） | `ShortParse-Android-1.3.0.apk`（约 125.5 KB） |
+| 安装包 | `ShortParse-Setup-1.4.0.exe`（106.6 MB） | `ShortParse-Android-1.4.0.apk`（约 133.5 KB） |
 | 需要电脑 | 需要 | **不需要**，手机自己解析 |
 | 运行环境 | 已内置 PHP 8.3，装完即用 | 不需要任何环境 |
-| 支持的平台 | 12 个（见第四节） | 11 个（抖音 / B站 / 快手 / 微博 / 小红书 / 最右 / 即梦AI / 豆包AI / 头条 / 皮皮搞笑 / 皮皮虾） |
+| 支持的平台 | 15 个（见第四节） | 14 个（抖音 / B站 / 快手 / 微博 / 小红书 / 最右 / 即梦AI / 豆包AI / 头条 / 皮皮搞笑 / 皮皮虾 / TikTok / X / Instagram） |
 | 下载方式 | 点链接后由浏览器下载 | 应用内下载，带**进度条**，自动进相册 |
 | "刷视频"连播 | 有 | 无 |
 
@@ -43,7 +43,7 @@
 
 ### 2.1 安装
 
-1. 双击刚下载的 `ShortParse-Setup-1.3.0.exe`（下载地址见[文末](#十附录安装包下载与校验)）
+1. 双击刚下载的 `ShortParse-Setup-1.4.0.exe`（下载地址见[文末](#十附录安装包下载与校验)）
 2. 若弹出「Windows 已保护你的电脑」→ 点 **更多信息** → **仍要运行**（本程序没有购买代码签名证书，属于正常提示）
 3. 一路「下一步」。安装位置默认是：
 
@@ -115,7 +115,7 @@
 
 ### 3.1 安装
 
-1. 把 `ShortParse-Android-1.3.0.apk` 传到手机（微信文件传输、数据线、网盘都行）
+1. 把 `ShortParse-Android-1.4.0.apk` 传到手机（微信文件传输、数据线、网盘都行）
 2. 点击安装，系统会提示「未知来源应用」→ 允许本次安装
 3. 首次打开会申请两个权限，建议都允许：
    - **通知**（Android 13 及以上）：下载完成后提示
@@ -161,12 +161,16 @@
 | 小红书 | ✅ | ✅ | **必须**（见 5.2 / 5.5） |
 | YouTube | ✅ | — | 出现「确认你不是机器人」时需要（见 5.4） |
 | 今日头条 | ✅ | ✅ | 不需要 |
+| TikTok | ✅ | ✅ | 不需要（网络无法直连时需代理） |
+| X（Twitter） | ✅ | ✅ | 不需要（优先走公开接口，网络无法直连时需代理） |
+| Instagram | ✅ | ✅ | 一般不需要；部分帖子需登录（桌面版可配 cookies.txt，网络无法直连时需代理） |
 | 最右 | ✅ | ✅ | 不需要 |
 | 即梦AI | ✅ | ✅ | 不需要 |
 | 豆包AI | ✅ | ✅ | 不需要 |
 | 皮皮虾 | ✅ | ✅ | 不需要 |
 | 皮皮搞笑 | ✅ | ✅ | 不需要 |
 
+> 1.4.0 起：桌面版与安卓版同步新增 TikTok、X（Twitter）、Instagram，桌面版共 15 个平台、安卓版共 14 个平台。
 > 1.3.0 起：桌面版新增最右、即梦AI、豆包AI，修复今日头条并重写皮皮虾 / 皮皮搞笑；安卓版同步新增最右、即梦AI、豆包AI、今日头条、皮皮搞笑、皮皮虾。
 
 ---
@@ -387,8 +391,8 @@ YouTube 在国内必须走代理。**1.1.0 起软件已内置 yt-dlp，不再是
 ```
 short-videos-清理版/
 ├─ release/                     ← 安装包本机留档（发布时传到 GitHub Releases）
-│  ├─ ShortParse-Setup-1.3.0.exe    Windows 安装包
-│  ├─ ShortParse-Android-1.3.0.apk  安卓安装包
+│  ├─ ShortParse-Setup-1.4.0.exe    Windows 安装包
+│  ├─ ShortParse-Android-1.4.0.apk  安卓安装包
 │  └─ （旧版本安装包留档）
 ├─ index.html                   网页界面（桌面版就是把它装进窗口）
 ├─ api/                         解析器（各平台一个目录）
@@ -459,8 +463,8 @@ short-videos-清理版/
 
 | 文件 | 适用 | 大小 | 下载 |
 |---|---|---|---|
-| **ShortParse-Setup-1.3.0.exe** | Windows 10 / 11（64 位） | 106.6 MB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Setup-1.3.0.exe) |
-| **ShortParse-Android-1.3.0.apk** | Android 6.0 及以上 | 125.5 KB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Android-1.3.0.apk) |
+| **ShortParse-Setup-1.4.0.exe** | Windows 10 / 11（64 位） | 106.6 MB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Setup-1.4.0.exe) |
+| **ShortParse-Android-1.4.0.apk** | Android 6.0 及以上 | 133.5 KB | [**点此下载**](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases/latest/download/ShortParse-Android-1.4.0.apk) |
 
 > 上面两个是 GitHub Releases 的直链，永远指向最新版。也可以打开
 > [Releases 页面](https://github.com/mliu13974-dot/mliu13974-dot.github.io/releases) 手动挑版本。
@@ -470,13 +474,13 @@ short-videos-清理版/
 
 | 文件 | SHA-256 |
 |---|---|
-| `ShortParse-Setup-1.3.0.exe` | `4d80f3b7ce84fbb2ffee6a2aa7f09598765541bda1e4a4b0ebf30c014c876658` |
-| `ShortParse-Android-1.3.0.apk` | `0741b2d73e0614cb370036ccf6f0e945d82469f541950b2daef08685ff8f6813` |
+| `ShortParse-Setup-1.4.0.exe` | `21b895cef26f9ea908ac55cad892767a9eb6097d94cf7e5d512044142dfbae77` |
+| `ShortParse-Android-1.4.0.apk` | `b815895f27099f6970cb6fedc1d0531e6bdf2e3298fd9b5328ad678de4e82fce` |
 
 Windows 命令行：
 
 ```bat
-certutil -hashfile "ShortParse-Setup-1.3.0.exe" SHA256
+certutil -hashfile "ShortParse-Setup-1.4.0.exe" SHA256
 ```
 
 输出应该和上表中的那一长串**完全一致**。
@@ -485,20 +489,20 @@ certutil -hashfile "ShortParse-Setup-1.3.0.exe" SHA256
 
 | | 版本 | 说明 |
 |---|---|---|
-| 桌面版 | 1.3.0 | 12 个平台（新增最右 / 即梦AI / 豆包AI，修复头条并重写皮皮虾 / 皮皮搞笑）；更换新图标；内置 PHP 8.3 + yt-dlp；页面内「添加 Cookies」按钮 |
-| 安卓版 | 1.3.0 | 11 个平台（新增最右 / 即梦AI / 豆包AI / 头条 / 皮皮搞笑 / 皮皮虾）；更换新图标；单文件，签名 `CN=ShortParse` |
+| 桌面版 | 1.4.0 | 15 个平台（新增 TikTok / X / Instagram，走内置 yt-dlp 与公开接口）；更换新版红青双环图标；内置 PHP 8.3 + yt-dlp；页面内「添加 Cookies」按钮 |
+| 安卓版 | 1.4.0 | 14 个平台（新增 TikTok / X / Instagram）；更换新版红青双环图标；单文件，签名 `CN=ShortParse` |
 
 ### 维护者：怎么让上面的下载链接生效
 
 链接用的是 `releases/latest/download/<文件名>` 形式，**只要 Release 里的资产文件名和上面完全一致**，链接就永久有效，以后更新版本也不用改 README。
 
 1. 打开仓库的 Releases 页 → **Draft a new release**
-2. Tag 填 `v1.3.0`，标题填 `ShortParse 1.3.0`
+2. Tag 填 `v1.4.0`，标题填 `ShortParse 1.4.0`
 3. 把 `release/` 里这两个文件拖进去上传（**不要改文件名**）：
 
    ```
-   ShortParse-Setup-1.3.0.exe
-   ShortParse-Android-1.3.0.apk
+   ShortParse-Setup-1.4.0.exe
+   ShortParse-Android-1.4.0.apk
    ```
 
 4. 点 **Publish release**
