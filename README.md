@@ -5,7 +5,80 @@
 
 支持的平台：抖音 · 哔哩哔哩 · 快手 · 微博 · 小红书 · YouTube · TikTok · X · Instagram · 今日头条 · 最右 · 即梦AI · 豆包AI · 皮皮虾 · 皮皮搞笑
 
-**[⬇️ 立即下载 Windows 版 / 安卓版](#十附录安装包下载与校验)**　·　[📋 v1.4.1 更新说明](更新说明-v1.4.1.md)
+**[⬇️ 立即下载 Windows 版 / 安卓版](#十附录安装包下载与校验)**　·　[📋 v1.4.1 更新说明]# ShortParse v1.4.1 更新说明
+
+> 发布日期：2026-12-19　|　上一版：v1.4.0　|　安装包：`ShortParse-Setup-1.4.1.exe`、`ShortParse-Android-1.4.1.apk`
+
+## 一、这一版做了什么
+
+1. **新增「画质选择」按钮**：桌面版解析卡片里新增一排画质按钮 —— `自动 / 4K / 1080P / 720P / 480P / 360P`，点一下切换，选择会被记住（下次打开仍生效）。
+2. **画质参数真实生效**：
+   - YouTube：按所选高度上限下载并合并 mp4（自动模式沿用 720P 上限；不同清晰度分开缓存，互不覆盖）。
+   - TikTok / X / Instagram（yt-dlp 管线）：从格式清单里挑「不超过所选高度的最高档」，竖屏视频按短边计算（1080×1920 记为 1080P）。
+   - 哔哩哔哩：把所选画质换算成 B 站 `qn`（2160→4K、1080→1080P、720→720P、480→480P、360→360P）。
+   - 抖音：在清晰度档位列表里挑选不超过目标高度的最高档。
+   - 其他平台（快手 / 微博 / 小红书 / 头条 / 最右 / 即梦 / 豆包 / 皮皮虾 / 皮皮搞笑等）接口本身只给单一最高画质，按钮不生效，仍返回平台默认画质（不会报错）。
+3. **新增英文界面**：桌面版网页与安卓 App 都加了语言切换按钮（右上角 `EN` / `中文`），一键在中英文之间切换并记住选择；页面标题、按钮、进度提示、结果卡片、下载进度、Cookies 弹窗、刷视频界面等全部文案均已翻译。
+4. **版本号 1.4.1**：桌面 `package.json`、NSIS 脚本；安卓 `versionName` 1.4.1 / `versionCode` 4、APK 文件名均已更新。
+5. 顺手修复了桌面端粘贴整段分享文案时 `doParse()` 给 `const` 变量重新赋值会导致报错的问题（改为 `let`）。
+
+## 二、画质选择说明
+
+| 平台 | 桌面版是否生效 | 说明 |
+|---|:---:|---|
+| YouTube | ✅ | 按所选高度合并 mp4；4K/1080P 源文件较大，合并耗时更长，如遇超时/失败会自动退回合流直链 |
+| TikTok / X / Instagram | ✅ | 从 yt-dlp 返回的格式里选对应档位；X 走 fxtwitter 快速通道时只返回单一高清源，不受画质按钮影响 |
+| 哔哩哔哩 | ✅ | 换算为 B 站 `qn` 参数；未登录时 B 站本身通常最高只给到 720P，1080P 需登录 Cookie |
+| 抖音 | ✅ | 从 `bitRateList` 中按高度筛选档位 |
+| 其余平台 | — | 接口仅提供单一最高画质，按钮保留但不起作用 |
+
+> 安卓版本版仅新增英文界面，未加画质按钮（手机端各平台解析器为直连接口，仅返回单一最高画质源）。
+
+## 三、改动的文件
+
+| 文件 | 改动 |
+|---|---|
+| `api/parse.php` | 新增 `q` 参数（期望画质，短边高度，如 1080/720/480/360；空或 0 为自动），透传给匹配到的平台解析器 |
+| `api/ytdlp.php` | 新增 `yt_eff_h()` / `yt_pick_format()`；`ytdlp_build()` 增加画质上限参数，按短边高度挑选「不超过目标高度的最高档」，无满足档位时取最低档 |
+| `api/youtube/youtube.php` | 读取 `q` 并按目标高度筛选合流 / 分离流；`mergeToLocal()` 支持画质上限与分段缓存（`<id>-q<高度>.mp4`）；竖屏按短边计算高度；返回值新增 `quality` |
+| `api/bilibili/bilibili.php` | 读取 `q` 并换算为 `qn` 请求 B 站 playurl |
+| `api/douyin/DouyinParser.php`、`api/douyin/douyin.php` | 读取 `q` 传入全局目标高度；新增 `rateHeight()`，在 `bitRateList` 中按目标高度筛选档位 |
+| `index.html` | 工具卡片新增画质按钮组（自动/4K/1080P/720P/480P/360P），选择存 `localStorage`；结果卡片显示后端返回的画质标签；新增完整中英文语言包与 `EN` / `中文` 切换按钮 |
+| `android/app/assets/www/index.html`、`css/app.css`、`js/app.js` | 顶栏新增语言切换按钮；新增中英文语言包，全部界面与提示文案接入 `T()`；版本号显示 1.4.1 |
+| `android/app/AndroidManifest.xml`、`android/build.sh`、`android/app/java/com/shortparse/app/Bridge.java` | `versionCode=4`、`versionName=1.4.1`，APK 输出 `ShortParse-1.4.1.apk`，版本兜底 1.4.1 |
+| `package.json`、`installer/ShortParse.nsi` | 版本号 → 1.4.1（含 `VIProductVersion` / `FileVersion` → 1.4.1.0） |
+
+## 四、验证记录
+
+| 项目 | 验证方式 | 结果 |
+|---|---|---|
+| B站画质参数 | 经本地双实例服务 `api/parse.php` 请求 `BV1GJ411x7h7`，分别带 `q=360` 与 `q=1080` | ✅ 分别返回 360P（`da2-1-16.mp4`）与 1080P 档位直链，`code=200` |
+| yt-dlp 画质筛选 | 用模拟的竖屏格式清单（1080×1920 / 720×1280 / 480×854）单测 `ytdlp_build()` | ✅ `q=0/1080` → 1080p，`q=720` → 720p，`q=360` → 回退最低档 480p |
+| 桌面页面界面 | Edge 无头截图：中文默认界面、英文界面（画质选中项高亮保持）、真实解析 B站展示结果卡片 | ✅ 画质按钮、英文文案、结果渲染均正常；英文模式下 `q=360` 选中并实际返回 360P 直链 |
+| i18n 完整性 | 脚本校验 `data-i18n` 与 `T('key')` 引用的键在中英文语言包中全部存在 | ✅ 桌面 126 键、安卓 60+ 键一一对应，无缺失 |
+| 安卓解析引擎 | `node tools/test_parser.js` 离线回归 | ✅ 通过（B站真实解析 550ms，`code` 正常） |
+| 打包产物 | 逐文件 SHA-256 对比打包目录与源码；`aapt2 dump badging` 检查 APK 版本与内置资源 | ✅ 桌面打包内 `index.html` 与 6 个改动 PHP 文件哈希一致；APK `versionCode=4` / `versionName=1.4.1`，assets 含新版 `index.html`、`app.js`、`app.css` |
+
+## 五、安装包与校验
+
+| 文件 | 大小 | SHA-256 |
+|---|---|---|
+| `ShortParse-Setup-1.4.1.exe` | 111,762,479 B（约 106.6 MB） | `ba57020b2806e64e2200b148bda0b206462a6ea93506de16684a4c9e5643a474` |
+| `ShortParse-Android-1.4.1.apk` | 140,848 B（约 137.5 KB） | `53f1b1609d42552e8ead1403f72e3ff7309a3e9e21862d44b52ed5f418934925` |
+
+校验命令（Windows）：
+
+```bat
+certutil -hashfile "ShortParse-Setup-1.4.1.exe" SHA256
+certutil -hashfile "ShortParse-Android-1.4.1.apk" SHA256
+```
+
+## 六、升级建议
+
+- 桌面版直接运行 `ShortParse-Setup-1.4.1.exe` 覆盖安装即可（用户级安装，无需卸载旧版）；已有 `storage/yt/cookies.txt`、设置会保留。
+- 安卓版安装 `ShortParse-Android-1.4.1.apk` 覆盖安装即可（签名一致），旧版可一并卸载。
+[Uploading 更新说明-v1.4.1.md…]()
+
 
 ---
 
